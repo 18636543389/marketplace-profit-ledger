@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>电商账本 · 软件管理后台</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/admin/styles.css">
+  <script type="module" src="/admin/app.js"></script>
+</head>
+<body class="admin-standalone">
+  <section id="admin-login" class="admin-login" aria-label="软件管理员登录">
+    <div class="admin-login-card">
+      <a class="admin-brand" href="/">电商账本 <span>管理中心</span></a>
+      <div class="eyebrow">SOFTWARE ADMINISTRATION</div>
+      <h1>软件管理后台</h1>
+      <p class="muted">使用已授权的软件管理员账号独立登录。</p>
+      <form id="admin-login-form">
+        <label>管理员账号<input name="username" required autocomplete="username" maxlength="64" autofocus></label>
+        <label>密码<input name="password" type="password" required autocomplete="current-password" maxlength="128"></label>
+        <p id="admin-login-error" class="inline-error" role="alert"></p>
+        <button class="btn primary" type="submit">登录管理后台</button>
+      </form>
+      <p class="admin-login-note">账号、店铺同步和系统管理记录集中查看。账本登录与后台登录分别保持。</p>
+      <a class="text-button" href="/">返回店铺账本 →</a>
+    </div>
+  </section>
+  <div id="admin-shell" hidden>
+    <header class="admin-topbar"><a class="admin-brand" href="/admin">电商账本 <span>管理中心</span></a><div><span id="admin-user"></span><button id="admin-logout" class="btn small">退出后台</button></div></header>
+    <main class="admin-main"><div class="admin-heading"><div class="eyebrow">SYSTEM MANAGEMENT</div><h1>软件管理后台</h1><p class="muted">管理账号、查看平台连接及自动同步状态，追溯每次管理操作。</p></div><nav class="admin-sections" aria-label="后台功能"><button class="btn primary" data-admin-section="system" aria-pressed="true">系统管理</button><button class="btn" data-admin-section="database" aria-pressed="false">数据库管理</button></nav><div id="admin-dashboard" aria-live="polite"></div></main>
+  </div>
+  <dialog id="credential-editor" class="modal credential-editor" aria-labelledby="credential-title">
+    <form id="credential-form" autocomplete="off">
+      <h2 id="credential-title">修改账号或密码</h2>
+      <p id="credential-target" class="muted"></p>
+      <fieldset>
+        <label>登录账号<input name="username" required minlength="3" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+        <label class="credential-switch"><input name="resetPassword" type="checkbox" aria-controls="credential-new-fields">重设密码</label>
+        <p class="muted">原密码仅保存校验值，无法查看。</p>
+        <div id="credential-new-fields" hidden>
+          <label for="credential-new-password">新密码（10–128 个字符）</label>
+          <div class="credential-password-row">
+            <input id="credential-new-password" name="newPassword" type="password" disabled minlength="10" maxlength="128" autocomplete="new-password" autocapitalize="none" spellcheck="false">
+            <button id="credential-show-password" class="btn small" type="button" aria-controls="credential-new-password" aria-pressed="false">显示新密码</button>
+          </div>
+        </div>
+        <label>你的管理员密码<input name="adminPassword" type="password" required autocomplete="off" maxlength="128"></label>
+        <p class="muted">保存后，该账号需要重新登录账本和管理后台。</p>
+        <p id="credential-error" class="inline-error" role="alert"></p>
+        <div class="modal-footer"><button id="credential-cancel" class="btn" type="button">取消</button><button class="btn primary" type="submit">保存修改</button></div>
+      </fieldset>
+    </form>
+  </dialog>
+  <div id="admin-toast" class="toast" hidden role="status" aria-live="polite"></div>
+</body>
+</html>

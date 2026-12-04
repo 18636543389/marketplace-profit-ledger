@@ -1,0 +1,140 @@
+/* Shared surfaces and navigation for the seller workspace. */
+.app-shell {
+  --navy: #152e3d;
+  --blue: #116861;
+  --blue-light: #e9f5f1;
+  --text: #19313d;
+  --muted: #637781;
+  --line: #dce5e8;
+  --canvas: #f3f6f7;
+  color: var(--text);
+  background: var(--canvas);
+}
+
+.sidebar {
+  padding: 27px 16px 16px;
+  background: #142e3b;
+  color: #c8d6dc;
+  overflow-y: auto;
+}
+.sidebar-heading { display: flex; align-items: center; justify-content: space-between; }
+.sidebar .brand { gap: 12px; padding: 0 10px; font-size: 21px; font-weight: 650; }
+.sidebar .brand small { margin-top: 4px; color: #b0c6cc; letter-spacing: .5px; font-size: 11px; font-weight: 400; }
+.ledger-mark { display: flex; align-items: flex-end; gap: 3px; height: 36px; width: 36px; flex: none; padding: 8px; border-radius: 9px; background: #a2dfcc; }
+.ledger-mark i { width: 5px; height: 8px; border-radius: 1px; background: #193e42; }
+.ledger-mark i:nth-child(2) { height: 14px; }
+.ledger-mark i:last-child { height: 20px; }
+.sidebar nav { margin-top: 30px; }
+.sidebar .nav-item { min-height: 40px; padding: 11px 13px; color: #c4d4da; gap: 12px; border-radius: 6px; }
+.sidebar .nav-item:hover:not(.active) { background: #213e4b; }
+.sidebar .nav-item.active { background: #28504f; color: #fff; box-shadow: inset 3px 0 #87d8be; font-weight: 600; }
+.nav-item.active > [data-icon] { color: #a3e6cd; }
+.nav-divider { background: #324956; margin: 18px 9px; }
+.sidebar-bottom { padding-top: 18px; }
+.sidebar .account-identity { padding-block: 10px; border-color: #344b56; }
+.sidebar .local-note { color: #ccdbde; }
+.sidebar .local-note small, .sidebar .backup-link { color: #b1c4cc; }
+.sidebar .backup-link { margin: 0; }
+.nav-toggle { display: none; }
+.topbar { height: 62px; border-color: var(--line); }
+.breadcrumb { gap: 10px; color: #677d87; font-size: 12px; }
+.breadcrumb strong { font-weight: 600; color: #29444f; }
+.shop-switcher select { border-color: #d3e0e1; border-radius: 7px; background: #f7faf9; color: #243f49; font-size: 12px; }
+.source-badge.live { color: #17624e; background: #e7f3ed; }
+.app-shell main { padding-top: 25px; }
+.page-heading { margin-bottom: 16px; }
+.page-heading h1 { font-size: clamp(23px, 2.4vw, 34px); font-weight: 650; line-height: 1.25; margin: 0 0 5px; }
+.page-heading p { color: #596e79; line-height: 1.55; }
+.heading-actions .btn, .period-actions .btn { border-radius: 7px; color: #36525b; }
+.app-shell .btn.primary { color: #fff; background: #116861; border-color: #116861; box-shadow: none; }
+.app-shell .btn.primary:hover { background: #0c544e; }
+.app-shell :is(button,a,input,select,summary):focus-visible { outline: 3px solid #13887d; outline-offset: 2px; }
+.sidebar :is(button,a):focus-visible { outline-color: #ade8d7; }
+
+details.order-live-panel { display: block; padding: 0; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 8px; background: #fafcfb; }
+.sync-disclosure { cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 9px 14px; list-style: none; min-height: 36px; }
+.sync-disclosure::-webkit-details-marker { display: none; }
+.sync-label { font-weight: 600; font-size: 12px; color: #35505b; white-space: nowrap; }
+.sync-overview { color: #536d72; font-size: 11px; line-height: 1.5; }
+.sync-overview[data-attention=true] { color: #905622; font-weight: 600; }
+.sync-chevron { width: 7px; height: 7px; margin: 0 3px 3px auto; border-right: 1.5px solid #6c8086; border-bottom: 1.5px solid #6c8086; transform: rotate(45deg); flex: none; }
+.order-live-panel[open] .sync-chevron { transform: rotate(225deg); margin-bottom: -3px; }
+.sync-details { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; padding: 13px 15px; border-top: 1px solid var(--line); }
+.period-toolbar { gap: 8px 12px; margin-bottom: 16px; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 9px; }
+.period-filters { gap: 8px; }
+.period-toolbar .period-presets { padding: 3px; border: none; background: #edf2f3; border-radius: 6px; }
+.period-toolbar .period-presets button { color: #4d646d; border-radius: 4px; min-height: 28px; }
+.period-toolbar .period-presets button[aria-pressed=true] { background: #fff; color: #125e55; box-shadow: 0 1px 4px #293d4a22; }
+.period-toolbar .date-range { gap: 6px; padding: 3px 5px 3px 10px; border-color: #d6e0e3; }
+.date-basis-field select { padding: 8px; color: #2e4956; }
+.date-basis-field, .currency-label { color: #596f7b; }
+.app-shell .btn.quiet { color: #15665e; background: #eaf4f1; }
+.period-actions { margin-left: auto; gap: 12px; }
+.page-footer { color: #637986; }
+.policy-inbox .panel-head { padding: 0; }
+.policy-inbox details { background: #f4f8f7; padding: 10px 14px; border-radius: 6px; }
+.policy-inbox summary { cursor: pointer; color: #23594e; }
+.policy-inbox article { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px; overflow-wrap: anywhere; }
+.policy-inbox article h3 { margin: 6px 0; }
+.policy-inbox article p { white-space: pre-line; color: var(--text); }
+.policy-inbox article small { color: #506774; }
+.policy-inbox article a { color: #095e53; margin-right: 12px; }
+.policy-pages { display: flex; gap: 8px; margin-top: 12px; }
+
+@media (min-width: 701px) and (max-width: 900px) {
+  .sidebar { padding: 20px 8px; }
+  .sidebar-heading, .sidebar .nav-item { justify-content: center; }
+  .sidebar .brand { padding: 0; }
+  .sidebar .nav-item { gap: 0; }
+}
+@media (min-width: 701px) {
+  .period-toolbar .period-presets { width: max-content; max-width: 100%; flex-wrap: nowrap; }
+}
+@media (max-width: 700px) {
+  .app-shell { display: block; }
+  .sidebar { position: relative; inset: auto; width: auto; padding: 0; overflow: visible; }
+  .sidebar-heading { min-height: 49px; padding: 0 14px; }
+  .sidebar .brand { padding: 0; gap: 8px; font-size: 16px; }
+  .sidebar .brand > span:last-child { display: block; }
+  .sidebar .brand small { display: none; }
+  .ledger-mark { height: 27px; width: 27px; padding: 6px; gap: 2px; border-radius: 6px; }
+  .ledger-mark i { width: 4px; height: 6px; }
+  .ledger-mark i:nth-child(2) { height: 10px; }
+  .ledger-mark i:last-child { height: 15px; }
+  .nav-toggle { display: flex; gap: 6px; align-items: center; justify-content: center; min-height: 36px; border: 1px solid #48606b; border-radius: 6px; padding: 0 10px; background: #1d3b49; color: white; font-size: 12px; }
+  .sidebar nav, .sidebar .sidebar-bottom { display: none; }
+  .sidebar.menu-open nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; margin: 0 10px; padding: 6px 0; }
+  .sidebar.menu-open .nav-item { margin: 0; gap: 8px; font-size: 13px; justify-content: flex-start; }
+  .sidebar.menu-open .nav-divider { display: none; }
+  .sidebar.menu-open .sidebar-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 13px 10px; border-top: 1px solid #324956; }
+  .sidebar.menu-open .local-note { display: none; }
+  .sidebar.menu-open .account-identity { margin: 0; padding: 4px 0; gap: 8px; }
+  .main-shell { margin-left: 0; }
+  .topbar { height: 43px; padding: 0 13px; }
+  .breadcrumb { display: none; }
+  .topbar-right { width: 100%; gap: 7px; }
+  .topbar-right .source-badge { margin-right: auto; }
+  .topbar-right .shop-switcher { max-width: 69%; }
+  .topbar-right .shop-switcher select { height: 32px; font-size: 12px; }
+  .topbar-right .add-shop-button { height: 32px; width: 32px; flex-basis: 32px; }
+  .app-shell main { padding: 15px 12px; }
+  .page-heading { gap: 8px; margin-bottom: 10px; }
+  .page-heading h1 { font-size: 24px; }
+  .page-heading p { font-size: 11px; }
+  .heading-actions { max-width: none; gap: 6px; }
+  .heading-actions .btn { padding: 6px 10px; font-size: 11px; min-height: 32px; }
+  .sync-disclosure { padding: 7px 10px; gap: 8px; }
+  .sync-details { padding: 10px; }
+  .period-toolbar { padding: 8px; gap: 6px; margin-bottom: 10px; }
+  .period-filters { width: 100%; gap: 6px; }
+  .period-filters .date-basis-field { width: auto; font-size: 0; gap: 0; }
+  .date-basis-field select { margin: 0; font-size: 11px; }
+  .period-filters > .period-presets { flex: 1; width: auto; display: flex; }
+  .period-presets button { flex: 1; }
+  .period-filters .period-presets button { padding: 3px; font-size: 10px; }
+  .period-filters .date-range { width: 100%; }
+  .period-toolbar .date-range input { flex: 1; width: 0; font-size: 11px; }
+  .period-actions { width: 100%; justify-content: space-between; }
+  .period-actions .btn { padding: 4px 8px; min-height: 29px; font-size: 11px; }
+  .toast { left: 50%; }
+}

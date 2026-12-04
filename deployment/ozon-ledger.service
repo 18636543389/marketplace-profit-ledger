@@ -1,0 +1,44 @@
+# Install this dedicated unit as /etc/systemd/system/ozon-ledger.service.
+# Tunnel by default; OZON_ACCESS_MODE=direct selects an existing reverse proxy.
+# Runtime paths are provisioned by install-cloud.sh.
+[Unit]
+Description=Multi-platform ecommerce ledger
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=ozon-ledger
+Group=ozon-ledger
+WorkingDirectory=/opt/ozon-ledger/app
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/ozon-ledger/ledger.env
+ExecStart=/opt/ozon-ledger/runtime/node/bin/node /opt/ozon-ledger/app/scripts/cloud-service.mjs
+Restart=on-failure
+RestartSec=10s
+KillSignal=SIGTERM
+KillMode=control-group
+# Wait for platform requests and SQLite writes to finish before deployment.
+# A service-manager timeout is a final limit, not a replacement for that check.
+TimeoutStopSec=15min
+UMask=0077
+StateDirectory=ozon-ledger
+StateDirectoryMode=0700
+ReadWritePaths=/var/lib/ozon-ledger
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+AmbientCapabilities=
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {Store} from '../src/store.mjs';
+import {createOfficialPricingRefresh} from '../src/policy-rates.mjs';
+import {januaryYandexCategory,yandexPlacementIndexes} from '../src/public-market-pricing.mjs';
+import {calculateAccountPlan} from '../src/account-pricing.mjs';
+
+test('Yandex current and historical quotes use observed data, retain known data on failure, and persist only verified changes',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'official-pricing-')),store=new Store(dir);
+  t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});
+  let index=[...yandexPlacementIndexes('2026-12-01')].filter(([key,id])=>id && JSON.parse(key)[1]);
+  const id=index[0][1],removed=index[1][1];
+  let day=1,calls=0;
+  const headers=['Родительская категория','Категория','Тариф FBY','Тариф FBS','Тариф Экспресс','Тариф DBS'];
+  function handler(){
+    calls++;
+    if(day===3)return new Response('<table></table>',{headers:{'content-type':'text/html'}});
+    const rows=index.map(([key,categoryId],i)=>{
+      if(i===1&&day===2)return '';
+      const january=day===4?januaryYandexCategory(categoryId).rates:null;
+      const values=january?['FBY','FBS','EXPRESS','DBS'].map(mode=>((categoryId===id&&mode==='FBS')?21:january[mode])+'%'):['20%',(day===2&&i===0?'31':'21')+'%','22%','23%'];
+      const row=[...JSON.parse(key),...values];
+      return '<tr>'+row.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>';
+    });
+    return new Response('<table><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.join('')+'</table>',{headers:{'content-type':'text/html'}});
+  }
+  const args={store,fetchImpl:handler,now:()=>Date.parse('2026-12-0'+day+'T08:00:00Z')};
+  const rates=createOfficialPricingRefresh(args),refresh=()=>rates.refreshOfficialRates({only:['yandex-ru']});
+  const [first,concurrent]=await Promise.all([refresh(),refresh()]);
+  assert.equal(first[0].status,'baseline');assert.equal(concurrent[0].effectiveFrom,null);assert.equal(calls,1);
+  assert.deepEqual(rates.officialRateChanges(),[]);
+  assert.equal((await refresh())[0].status,'unchanged');assert.equal(calls,1);
+  day=2;
+  const [changed]=await refresh();assert.equal(changed.status,'changed');assert.match(changed.summary,/FBS.*21% → 31%/);
+  assert.deepEqual(rates.yandexCategory(removed),{asOf:'2026-12-02',rates:{}});
+  assert.equal(rates.yandexCategory(id,'2026-12-01').rates.FBS,21);assert.equal(rates.yandexCategory(id).rates.FBS,31);
+  const input={platform:'yandex',sellerMarket:'ru',category:'test',fulfillment:'FBS',officialCategoryId:id,commissionPercent:0,productCost:100,targetMarginPercent:0,costCurrency:'RUB'};
+  const calc=await calculateAccountPlan(input,rates);
+  assert.equal(Number(calc.input.commissionPercent),31);
+  await assert.rejects(calculateAccountPlan({...input,officialCategoryId:removed},rates),/没有/);
+  await assert.rejects(calculateAccountPlan({...input,commissionSource:'Yandex 低价商品综合费率（含配送）'},rates),/条件不符/);
+  day=3;
+  const [bad]=await refresh();assert.equal(bad.status,'unavailable');assert.equal(bad.asOf,'2026-12-02');
+  assert.deepEqual(createOfficialPricingRefresh(args).officialRateChanges(),[changed]);
+  assert.equal(rates.yandexCategory(id).asOf,'2026-12-02');
+  assert.equal(rates.yandexCategory(id,'2026-11-01'),null);
+  const future={...input,shipping:{mode:'off',rateDate:'2027-01-16'}};
+  assert.equal(rates.yandexCategory(id,'2027-01-16').rates.FBS,54);
+  assert.equal((await calculateAccountPlan({...future,verifiedYandexPlacementDate:'2027-01-16',commissionPercent:0},rates)).input.commissionPercent,'54');
+  const janNow={...args,now:()=>Date.parse('2027-01-17T00:00:00Z')};
+  const after=createOfficialPricingRefresh(janNow);
+  assert.equal(after.yandexCategory(id,'2027-01-16').rates.FBS,54);
+  day=2;
+  assert.equal((await after.refreshOfficialRates({only:['yandex-ru']}))[0].status,'unavailable');
+  assert.equal(after.yandexCategory(id).rates.FBS,54);
+  const changedAfter=createOfficialPricingRefresh({...args,now:()=>Date.parse('2027-01-18T00:00:00Z')});
+  day=4;index=[...yandexPlacementIndexes('2027-01-18')].filter(([key,id])=>id && JSON.parse(key)[1]);
+  const [januaryRefresh]=await changedAfter.refreshOfficialRates({only:['yandex-ru']});
+  assert.equal(januaryRefresh.status,'baseline',januaryRefresh.summary);
+  const freshInput={...future,shipping:{mode:'off',rateDate:'2027-01-18'}};
+  assert.equal((await calculateAccountPlan(freshInput,changedAfter)).input.commissionPercent,'21');
+});

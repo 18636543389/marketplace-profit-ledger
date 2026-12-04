@@ -1,0 +1,10 @@
+data/
+*.log
+.env
+.env.*
+node_modules/
+test-results/
+outputs/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

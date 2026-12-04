@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>电商账本 · 多店铺利润工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23132744'/%3E%3Cpath d='M11 11h18v18H11zM17 11v18M11 17h18' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/rankings.css">
+  <link rel="stylesheet" href="/reconciliation.css">
+  <link rel="stylesheet" href="/workspace.css">
+  <link rel="stylesheet" href="/overview.css">
+  <link rel="stylesheet" href="/orders-ui.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <section id="auth-screen" class="auth-screen" aria-label="账号登录"><div class="auth-loading" role="status">正在检查登录状态…</div></section>
+  <div class="app-shell" hidden>
+    <aside class="sidebar">
+      <div class="sidebar-heading">
+        <a class="brand" href="#overview" aria-label="电商账本首页"><span class="ledger-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>电商账本<small>多店铺利润工作台</small></span></a>
+        <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="workspace-nav workspace-account"><span data-icon="list"></span>菜单</button>
+      </div>
+      <nav id="workspace-nav" aria-label="主要导航">
+        <button class="nav-item" data-view="portfolio"><span data-icon="database"></span>店铺汇总</button>
+        <button class="nav-item" data-view="rankings"><span data-icon="trend"></span>经营排名</button>
+        <button class="nav-item active" data-view="overview"><span data-icon="dashboard"></span>经营概览</button>
+        <button class="nav-item" data-view="orders"><span data-icon="list"></span>订单明细<span id="nav-order-count" class="nav-counter"></span></button>
+        <button class="nav-item" data-view="costs"><span data-icon="box"></span>SKU 成本</button>
+        <button class="nav-item" data-view="pricing"><span data-icon="tag"></span>上架定价</button>
+        <div class="nav-divider"></div>
+        <button class="nav-item" data-view="settings"><span data-icon="link"></span>店铺管理与连接</button>
+        <button class="nav-item" data-view="account"><span data-icon="shield"></span>账号与子账号</button>
+      </nav>
+      <div class="sidebar-bottom" id="workspace-account">
+        <div class="account-identity"><button type="button" data-view="account" id="account-identity">账号</button><button type="button" id="logout-btn">退出登录</button></div>
+        <div class="local-note"><span data-icon="shield"></span><div>数据按账号独立保存<small>平台 API · 只读访问</small></div></div>
+        <button class="backup-link" id="backup-btn"><span data-icon="download"></span>导出 Excel 备份</button>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="breadcrumb">工作区 <span>/</span> <strong id="breadcrumb-view">经营概览</strong></div>
+        <div class="topbar-right"><button class="text-button portfolio-shortcut" data-view="portfolio">店铺汇总</button><span class="source-badge" id="source-badge">未连接</span><label class="shop-switcher"><span class="sr-only">当前店铺</span><select id="shop-switcher" aria-label="切换店铺"><option value="">正在读取店铺…</option></select></label><button class="icon-button add-shop-button" data-action="add-shop" title="新增店铺" aria-label="新增店铺"><span data-icon="plus"></span></button><span id="shop-label" class="sr-only">当前店铺</span></div>
+      </header>
+      <main id="main-content" tabindex="-1">
+        <div class="page-heading"><div><h1 id="page-title">经营概览</h1><p id="page-description">按账期查看订单利润与店铺公共费用。</p></div><div class="heading-actions"><button class="btn" id="order-sync-btn" title="按当前日期范围单独读取订单及下单时间"><span data-icon="clock"></span>单独同步订单</button><button class="btn primary" id="sync-open-btn" title="按所选入账日期单独读取平台财务流水"><span data-icon="refresh"></span>单独同步财务</button></div></div>
+        <details id="order-live-panel" class="order-live-panel" hidden aria-label="自动同步状态">
+          <summary class="sync-disclosure"><span class="sync-label">同步状态</span><span class="sync-overview" id="sync-overview"></span><span class="sync-chevron" aria-hidden="true"></span></summary>
+          <div class="sync-details">
+          <div class="order-live-summary"><span id="order-live-badge" class="order-live-badge"><span class="live-dot" aria-hidden="true"></span><strong id="order-live-title">订单自动更新</strong></span><span id="order-live-description"></span><p id="order-live-time"></p><p id="order-live-error" class="negative" hidden role="status"></p></div>
+          <div id="order-live-controls" class="order-live-controls"><label class="live-toggle"><input id="order-live-enabled" type="checkbox"><span>自动更新</span></label><label class="live-frequency"><span class="sr-only">订单自动更新频率</span><select id="order-live-interval" aria-label="订单自动更新频率"><option value="60">每 1 分钟</option><option value="300">每 5 分钟</option><option value="900">每 15 分钟</option></select></label><button id="order-live-now" class="btn small" type="button">立即检查近 3 天</button></div>
+          <div class="finance-live-row"><div class="order-live-summary"><span id="finance-live-badge" class="order-live-badge"><span class="live-dot" aria-hidden="true"></span><strong id="finance-live-title">财务自动同步</strong></span><span id="finance-live-description"></span><p id="finance-live-time"></p><p id="finance-live-error" class="negative" hidden role="status"></p></div><div id="finance-live-controls" class="order-live-controls"><label class="live-toggle"><input id="finance-live-enabled" type="checkbox"><span>自动同步</span></label><label class="live-frequency"><span class="sr-only">财务自动同步频率</span><select id="finance-live-interval" aria-label="财务自动同步频率"><option value="900">每 15 分钟</option><option value="1800">每 30 分钟</option><option value="3600">每 60 分钟</option></select></label></div></div>
+          <div id="wb-order-sources" class="order-live-footnote" hidden></div>
+          <p class="order-live-footnote">订单与财务分别自动同步，也可用上方按钮单独同步指定日期。平台尚未提供财务流水的订单保留「暂入账」；关闭网页后，服务器继续检查。</p>
+          </div>
+        </details>
+        <div id="sync-status" class="sync-status" hidden role="status" aria-live="polite"></div>
+        <div id="order-sync-status" class="sync-status" hidden role="status" aria-live="polite"></div>
+        <div id="global-error" class="notice error" hidden role="alert"></div>
+        <div id="data-notice"></div>
+        <section id="period-toolbar" class="period-toolbar" aria-label="筛选账期">
+          <div class="period-filters"><label class="date-basis-field" for="date-basis">筛选口径<select id="date-basis"><option value="order">按下单时间</option><option value="accrual">按入账时间</option></select></label><div class="period-presets" id="report-presets" role="group" aria-label="最近账期（莫斯科时间，含今日）" title="按莫斯科日期计算，含今天"><button type="button" data-yesterday aria-label="昨日" aria-pressed="false">昨日</button><button type="button" data-days="30" aria-label="最近 30 天" aria-pressed="false">30 天</button><button type="button" data-days="90" aria-label="最近 90 天" aria-pressed="false">90 天</button><button type="button" data-days="180" aria-label="最近 180 天" aria-pressed="false">180 天</button><button type="button" data-days="365" aria-label="最近 365 天" aria-pressed="false">365 天</button></div><div class="date-range"><span data-icon="calendar"></span><label class="sr-only" for="from-date">开始日期</label><input type="date" id="from-date"><span class="date-divider">至</span><label class="sr-only" for="to-date">结束日期</label><input type="date" id="to-date"><button id="apply-period" class="btn small quiet">应用</button></div></div>
+          <div class="period-actions"><span class="currency-label">账本币种 <strong>RUB ₽</strong></span><button class="btn small" id="export-btn"><span data-icon="download"></span>导出报表</button></div>
+        </section>
+        <p id="report-period-note" class="report-period-note" aria-live="polite" hidden></p>
+        <div id="report-load-status" class="notice info report-load-status" hidden role="status" aria-live="polite"></div>
+        <div id="view-content"><div class="loading-card">正在读取店铺账本…</div></div>
+        <footer class="page-footer"><span id="date-basis-note">按下单日期选订单 · 金额以卢布显示</span><span id="freshness">尚未同步</span></footer>
+      </main>
+    </div>
+  </div>
+  <dialog id="sync-dialog" class="modal"><form id="sync-form"><div class="modal-heading"><div><div class="eyebrow">SYNC FINANCE DATA</div><h2 id="sync-dialog-title">同步店铺财务数据</h2></div><button type="button" class="icon-button" data-close="sync-dialog" aria-label="关闭"><span data-icon="close"></span></button></div><p class="muted">按入账日期同步，最长可选 365 天，系统会按平台要求分段读取。可同步的历史范围以平台返回为准。</p><div class="period-presets" id="sync-presets" role="group" aria-label="最近同步区间（莫斯科时间，含今日）" title="按莫斯科日期计算，含今天"><button type="button" data-days="30" aria-label="最近 30 天" aria-pressed="false">30 天</button><button type="button" data-days="90" aria-label="最近 90 天" aria-pressed="false">90 天</button><button type="button" data-days="180" aria-label="最近 180 天" aria-pressed="false">180 天</button><button type="button" data-days="365" aria-label="最近 365 天" aria-pressed="false">365 天</button></div><div class="form-grid"><label>开始日期<input type="date" name="from" required></label><label>结束日期<input type="date" name="to" required></label></div><div class="notice info">同步会读取平台财务流水，不会修改商品、订单或发货状态。</div><div id="sync-form-error" class="inline-error" role="alert"></div><div class="modal-footer"><button type="button" class="btn" data-close="sync-dialog">取消</button><button type="submit" class="btn primary">开始同步</button></div></form></dialog>
+  <dialog id="shop-dialog" class="modal"><form id="shop-form"><div class="modal-heading"><div><div class="eyebrow">NEW STORE</div><h2>新增店铺</h2></div><button type="button" class="icon-button" data-close="shop-dialog" aria-label="关闭"><span data-icon="close"></span></button></div><p class="muted">每家店铺分别保存 API 连接、汇率、SKU 成本和同步记录。创建后配置该店铺的连接。</p><label>所属平台<select name="platform" required><option value="ozon">Ozon / Lotmi</option><option value="wb">Wildberries</option><option value="yandex">Yandex Market</option></select></label><label>店铺市场<select name="sellerMarket"><option value="">绑定时确认</option><option value="cn">中国跨境 · 人民币</option><option value="ru">俄罗斯本土 · 卢布</option></select></label><label>店铺名称<input name="name" required maxlength="80" autocomplete="off" placeholder="例如：俄罗斯一店"></label><div id="shop-form-error" class="inline-error" role="alert"></div><div class="modal-footer"><button type="button" class="btn" data-close="shop-dialog">取消</button><button type="submit" class="btn primary">创建并配置连接</button></div></form></dialog>
+  <dialog id="expense-dialog" class="drawer expense-drawer"><div id="expense-detail"></div></dialog>
+  <dialog id="cost-import-dialog" class="modal cost-import-modal"><div id="cost-import-preview"></div></dialog>
+  <dialog id="order-dialog" class="drawer"><div id="order-detail"></div></dialog>
+  <dialog id="cost-dialog" class="modal"><form id="cost-form"><div class="modal-heading"><div><div class="eyebrow">PRODUCT COST</div><h2 id="cost-dialog-title">添加 SKU 成本</h2></div><button type="button" class="icon-button" data-close="cost-dialog" aria-label="关闭"><span data-icon="close"></span></button></div><p class="muted">仅保存到当前店铺。成本优先按下单日匹配，缺少下单日期时使用销售入账日。</p><label>平台 SKU<input name="sku" required maxlength="100" autocomplete="off" placeholder="例如 123456789"></label><div class="form-grid"><label>单件进货成本<input name="unitCost" type="number" min="0" step="0.01" required placeholder="0.00"></label><label>成本币种<select name="currency" required><option value="" disabled>选择币种</option><option value="CNY">CNY · 人民币</option><option value="RUB">RUB · 卢布</option></select></label></div><label>生效日期<input name="effectiveFrom" type="date" required></label><div id="cost-form-error" class="inline-error" role="alert"></div><div class="modal-footer"><button type="button" class="btn" data-close="cost-dialog">取消</button><button type="submit" class="btn primary">保存成本</button></div></form></dialog>
+  <dialog id="delete-dialog" class="modal compact"><form id="delete-form"><h2>删除这条成本记录？</h2><p class="muted" id="delete-description"></p><div class="modal-footer"><button type="button" class="btn" data-close="delete-dialog">取消</button><button type="submit" class="btn danger">确认删除</button></div></form></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
