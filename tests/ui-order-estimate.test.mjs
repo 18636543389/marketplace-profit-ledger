@@ -65,6 +65,10 @@ test('WB sales and return reference keeps missing currencies and amounts visible
 test('Ozon order sales card follows the applied date basis; the order shows separate seller, buyer and subsidy amounts',()=>{
   const f=fixture();f.run("order.ozonPricing={sellerAmount:105,buyerAmount:85,subsidyAmount:null,discountPoints:0,coInvestment:null,lines:[{sku:'<A>',sellerAmount:105,buyerAmount:85}]};globalThis.salesReport={platform:'ozon',orderSales:{sellerAmount:105,sellerAmountCny:10.5,effectiveOrderCount:2,excludedOrderCount:1,missingSellerCount:1},summary:{sales:75}}");
   const card=f.run('effectiveOrderSalesMetrics(salesReport)');assert.match(card,/有效订单销售额/);assert.match(card,/105\.00/);assert.match(card,/同期销售入账.*75\.00/);assert.match(card,/已知小计/);
+  assert.match(card,/全部货件 3 个（按货件号计）<br>有效 2 个 · 已取消 1 个/);
+  assert.match(card,/账期按莫斯科时间划分/);
+  f.run("salesReport.orderTimeZone='Asia/Shanghai'");
+  assert.match(f.run('effectiveOrderSalesMetrics(salesReport)'),/账期按北京时间划分/);
   const details=f.run('ozonPriceDetails(order)');assert.match(details,/&lt;A&gt;/);assert.match(details,/买家成交金额/);assert.match(details,/85\.00/);assert.match(details,/待平台回传/);assert.match(details,/0\.00/);
   assert.doesNotMatch(details,/Оплачено покупателем/);
   f.run("state.data.settings={ozonSellerMarket:'ru'}");
@@ -76,6 +80,7 @@ test('Ozon order sales card follows the applied date basis; the order shows sepa
   assert.match(f.run('orderTable([order])'),/卖家销售额/);
   f.run('salesReport.ozonOrderSales={...salesReport.orderSales,shopCount:2,sellerAmount:321}');
   const portfolio=f.run('effectiveOrderSalesMetrics(salesReport,true)');assert.match(portfolio,/所选 Ozon 店铺有效订单销售额/);assert.match(portfolio,/321\.00/);assert.match(portfolio,/2 家/);
+  assert.doesNotMatch(portfolio,/全部货件|账期按/);
   f.run("state.dateBasis='accrual'");assert.equal(f.run('effectiveOrderSalesMetrics(salesReport)'),'');
 });
 

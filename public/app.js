@@ -578,6 +578,8 @@ async function selectShop(id, nextView) {
   $('#view-content').inert = true;
   $('.heading-actions').inert = true;
   state.stateSequence++; state.reportSequence++;
+  $('#view-content').innerHTML = '<div class="loading-card">正在切换店铺账本…</div>';
+  $('#nav-order-count').textContent = '';
   clearInterval(state.poll); clearInterval(state.orderPoll); state.poll = null; state.orderPoll = null;
   try {
     await api('/api/shops/select', 'POST', { id });
@@ -588,7 +590,6 @@ async function selectShop(id, nextView) {
     missingCosts = null;
     paintReportPeriod();
     showError('');
-    $('#view-content').innerHTML = '<div class="loading-card">正在切换店铺账本…</div>';
     await refreshState({ render: false });
     if (!state.shops.length) await loadShops();
     for (const dialog of $$('dialog[open]')) dialog.close();
@@ -596,11 +597,29 @@ async function selectShop(id, nextView) {
     else if (['overview', 'orders'].includes(state.view)) await loadReport();
     else { renderView(); if (state.view === 'costs') void loadMissingCosts(); if (state.view === 'pricing') void loadPricingPlans(); }
     toast(`已切换到 ${shopName()}。`);
+  } catch (error) {
+    if (state.activeShopId !== id) { renderShell(); renderView(); }
+    throw error;
   } finally {
     state.switchingShop = false; $('#shop-switcher').disabled = false;
     $('#view-content').inert = false; $('.heading-actions').inert = false;
     renderShell(); void checkLiveOrders();
   }
+}
+function discardMismatchedReport(view, filterKey) {
+  if (!['overview','orders','portfolio'].includes(view)) return;
+  const portfolio = view === 'portfolio';
+  const sameScope = portfolio ? state.portfolio && trendReportPeriods.get(state.portfolio)?.filterKey === filterKey
+    : state.report && state.reportFilterKey === filterKey;
+  if (sameScope) return;
+  if (portfolio) state.portfolio = null;
+  else {
+    state.report = null; state.reportFilterKey = ''; state.postingLookup = null;
+    $('#nav-order-count').textContent = '';
+  }
+  $('#view-content').innerHTML = portfolio ? portfolioSelectorView() : '';
+  if (portfolio) bindPortfolioSelection();
+  return true;
 }
 function reportLoadNotice(request, error = '') {
   const panel = $('#report-load-status');
@@ -610,7 +629,9 @@ function reportLoadNotice(request, error = '') {
   $('#view-content').setAttribute('aria-busy', String(!!request));
   if (panel.hidden) { panel.innerHTML = ''; return; }
   const seconds = request ? Math.floor((Date.now() - request.startedAt) / 1000) : 0;
-  panel.innerHTML = error ? `<span>${esc(error)} 上次已显示的报表保留。</span><button class="btn small" data-action="retry-report">重新读取</button>` : `<span>正在读取 ${esc(request.from)} 至 ${esc(request.to)} 的已保存账本${seconds ? ` · 已等待 ${seconds} 秒` : ''}。完成前保留上次结果；日期筛选不会启动平台同步。</span><button class="btn small" data-action="cancel-report">取消等待</button>`;
+  const retained = state.view === 'portfolio' ? state.portfolio : state.report;
+  const resultNote = retained ? '当前显示相同筛选条件下上次读取的结果。' : '';
+  panel.innerHTML = error ? `<span>${esc(error)} ${resultNote || '当前筛选条件的报表尚未取得。'}</span><button class="btn small" data-action="retry-report">重新读取</button>` : `<span>正在读取 ${esc(request.from)} 至 ${esc(request.to)} 的已保存账本${seconds ? ` · 已等待 ${seconds} 秒` : ''}。${resultNote}</span><button class="btn small" data-action="cancel-report">取消等待</button>`;
 }
 function cancelReportLoad() {
   cancelOrderDetailLoad();
@@ -626,6 +647,8 @@ function loadReport() {
   const key = `${authEpoch}|${shopId}|${mode || ''}|${view}|${query}`;
   if (reportLoad.request?.key === key) return reportLoad.request.promise;
   cancelReportLoad();
+  const filterKey = `${shopId}|${mode || ''}|${query}`;
+  discardMismatchedReport(view, filterKey);
   const sequence = ++state.reportSequence, controller = new AbortController();
   const request = { key, from, to, controller, startedAt: Date.now(), timedOut: false };
   reportLoad.request = request;
@@ -637,12 +660,11 @@ function loadReport() {
     try {
       const report = await api(`/api/${view === 'portfolio' ? 'portfolio' : 'report'}?${query}${view === 'portfolio' ? '' : '&detail=summary'}`, 'GET', undefined, shopId, { signal: controller.signal });
       if (controller.signal.aborted || sequence !== state.reportSequence || reportLoad.request !== request || view !== state.view || shopId !== state.activeShopId) return;
-      trendReportPeriods.set(report, { from, to, dateBasis, shopId, mode });
+      trendReportPeriods.set(report, { from, to, dateBasis, shopId, mode, filterKey });
       if (view === 'portfolio') {
         state.portfolio = report;
         if (report.revision !== undefined) liveOrders.revisions.set(liveScopeKey(), String(report.revision));
       } else {
-        const filterKey = `${shopId}|${mode || ''}|${query}`;
         if (state.reportFilterKey !== filterKey) state.orderPage = 1;
         state.reportFilterKey = filterKey; state.report = report;
         liveOrders.revisions.set(liveScopeKey(), String(state.data?.revision ?? ''));
@@ -786,6 +808,10 @@ const viewMeta = {
 };
 function setView(view) {
   if (!viewMeta[view] || !authState.user) return;
+  if (view === 'overview' && (state.search || state.status)) {
+    state.search = ''; state.status = ''; state.orderPage = 1;
+    state.report = null; state.reportFilterKey = ''; state.postingLookup = null;
+  }
   closeMobileNavigation();
   if (state.view === 'account' && view !== 'account') clearWecomPanel();
   if (state.view === 'rankings' && view !== 'rankings') { rankingMount++; rankingView?.reset(); }
@@ -1466,7 +1492,15 @@ function effectiveOrderSalesMetrics(report, portfolio = false) {
     const notes = [];
     if (sales) {
       if (portfolio) notes.push(`所选 ${name} 店铺 ${num(sales.shopCount)} 家`);
-      notes.push(`有效订单 ${num(sales.effectiveOrderCount)} 单 · ${yandex ? '已取消' : '已排除'} ${num(sales.excludedOrderCount)} 单`);
+      if (platform === 'ozon' && !portfolio) {
+        const valid = sales.effectiveOrderCount;
+        const cancelled = sales.excludedOrderCount;
+        if (Number.isSafeInteger(valid) && Number.isSafeInteger(cancelled)) {
+          notes.push(`全部货件 ${num(valid + cancelled)} 个（按货件号计）`);
+          notes.push(`有效 ${num(valid)} 个 · 已取消 ${num(cancelled)} 个`);
+        } else notes.push('货件数量待核');
+        notes.push(`账期按${zoneName(orderZone(report))}划分`);
+      } else notes.push(`有效订单 ${num(sales.effectiveOrderCount)} 单 · ${yandex ? '已取消' : '已排除'} ${num(sales.excludedOrderCount)} 单`);
       if (sales.unknownStatusCount) notes.push(`${num(sales.unknownStatusCount)} 单状态待核，暂未计入`);
       if (numeric(sales.sellerAmountCny)) notes.push(currencyMoney(sales.sellerAmountCny, 'CNY'));
       if (sales.missingSellerCount) {
@@ -1529,10 +1563,10 @@ function overviewView() {
   const profit = forecastProfit || profitPresentation(state.report);
   const includedOrders=orderCohortRows(state.report);
   const refundReviewCount = includedOrders.filter(needsRefundReview).length;
-  const selected = state.status || state.search;
+  const selected = [state.search && `搜索“${state.search}”`, statusNames[state.status] || state.status].filter(Boolean).join(' · ');
   const onlyNotAccrued = state.report.orders?.length > 0 && state.report.orders.every(notAccrued) && !numeric(summary.netAccrual);
   const noEnteredCost = summary.missingCostSkuCount > 0 && summary.knownCost === 0;
-  return `<div class="ledger-overview">${selected ? `<div class="notice info">当前指标已应用订单筛选：${esc(state.search || statusNames[state.status] || state.status)}<button class="text-button" data-action="clear-filters">清除筛选</button></div>` : ''}
+  return `<div class="ledger-overview">${selected ? `<div class="notice info">当前指标已应用订单筛选：${esc(selected)}<button class="text-button" data-action="clear-filters">清除筛选</button></div>` : ''}
     ${overviewProfitView(state.report, profit)}
     <section class="metrics" aria-label="经营指标">
       ${effectiveOrderSalesMetrics(state.report)||shopMetric(cashBasis ? '买家付款（已登记）' : '销售入账', onlyNotAccrued ? null : summary.sales, onlyNotAccrued ? '暂入账，平台尚无财务流水' : `所选期间 <b>${num(summary.orderCount)}</b> 个订单`, 'trend')}
@@ -3480,24 +3514,35 @@ async function refreshLiveReport(snapshot) {
   if (!liveCanRender()) return false;
   const { epoch, generation, shopId, key, revision } = snapshot, view = state.view, sequence = state.reportSequence, stateSequence = state.stateSequence;
   const { from, to } = reportPeriod(), query = params().toString(), period = { from, to, dateBasis: state.dateBasis };
-  const endpoint = view === 'portfolio' ? `/api/portfolio?${portfolioParams(period)}` : view === 'costs' ? '/api/costs/missing' : ['overview', 'orders'].includes(view) ? `/api/report?${query}&detail=summary` : null;
+  const reportQuery = view === 'portfolio' ? portfolioParams(period).toString() : query;
+  const filterKey = `${shopId}|${state.data?.mode || ''}|${reportQuery}`;
+  const changedScope = discardMismatchedReport(view, filterKey);
+  if (changedScope) reportLoadNotice({from,to,startedAt:Date.now()});
+  const endpoint = view === 'portfolio' ? `/api/portfolio?${reportQuery}` : view === 'costs' ? '/api/costs/missing' : ['overview', 'orders'].includes(view) ? `/api/report?${query}&detail=summary` : null;
   const controller = new AbortController(); liveReportController?.abort(); liveReportController = controller;
   const timer = setTimeout(() => controller.abort(), REPORT_TIMEOUT_MS);
   let nextState, nextReport;
   try { [nextState, nextReport] = await Promise.all([api('/api/state', 'GET', undefined, shopId, { signal: controller.signal }), endpoint ? api(endpoint, 'GET', undefined, shopId, { signal: controller.signal }) : Promise.resolve(null)]); }
-  catch (error) { if (controller.signal.aborted) return false; throw error; }
+  catch (error) {
+    if (liveReportController === controller && view === state.view && generation === liveOrders.generation && ['overview','orders','portfolio'].includes(view)) {
+      reportLoadNotice(null, controller.signal.aborted ? '报表自动刷新超时。' : `报表自动刷新失败：${error.message}`);
+    }
+    if (controller.signal.aborted) return false;
+    throw error;
+  }
   finally { clearTimeout(timer); if (liveReportController === controller) liveReportController = null; }
   if (controller.signal.aborted) return false;
   if (epoch !== authEpoch || generation !== liveOrders.generation || shopId !== state.activeShopId || key !== liveScopeKey() || view !== state.view || sequence !== state.reportSequence || stateSequence !== state.stateSequence || !liveCanRender()) return false;
   state.data = nextState; if (Array.isArray(nextState.shops)) state.shops = nextState.shops;
-  if (view === 'portfolio') { state.portfolio = nextReport; trendReportPeriods.set(nextReport, period); }
+  if (view === 'portfolio') { state.portfolio = nextReport; trendReportPeriods.set(nextReport, {...period, filterKey}); }
   else if (view === 'costs') missingCosts = { key: missingCostsKey(), status: 'ready', items: nextReport.items || [], total: nextReport.total };
   else if (nextReport) { state.report = nextReport; state.reportFilterKey = `${shopId}|${nextState.mode || ''}|${query}`; state.postingLookup = null; trendReportPeriods.set(nextReport, { ...period, shopId, mode: nextState.mode }); }
   renderFreshness();
   renderSyncProgress();
   if (['overview', 'orders', 'portfolio'].includes(view)) {
-    if (await renderView({background:true}) === false) return false;
+    if (await renderView({background:!changedScope}) === false) return false;
     if (epoch !== authEpoch || generation !== liveOrders.generation || sequence !== state.reportSequence || key !== liveScopeKey()) return false;
+    reportLoadNotice(null);
     paintReportPeriod(nextReport.firstOrderDate);
     if (view === 'orders' && ordersTab === 'ledger') void lookupPostingForEmptyResult({background:true});
   } else if (view === 'costs') renderView();
@@ -3824,7 +3869,7 @@ document.addEventListener('click', async event => {
   const action = event.target.closest('[data-action]'); if (!action) return;
   switch (action.dataset.action) {
     case 'retry-report': await busy(action, async () => { showError(''); await loadReport(); }); break;
-    case 'cancel-report': cancelReportLoad(); showError('已取消等待。保留上次报表，重新应用日期后可再次读取。'); break;
+    case 'cancel-report': cancelReportLoad(); reportLoadNotice(null, '已取消读取。'); break;
     case 'add-shop': $('#shop-form').reset(); $('#shop-form-error').textContent = ''; $('#shop-dialog').showModal(); break;
     case 'shop-costs': setView('costs'); break;
     case 'connect': setView('settings'); break;
