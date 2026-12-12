@@ -127,12 +127,12 @@ test('WB list and detail show the known order amount independently of settlement
   const f=fixture();
   f.run("state.data.shop.platform='wb';order.wbOrderAmount=186.80;order.platformProducts=[{sku:'B',orderSales:'186.80',orderSalesSource:'wb.marketplace.price.cnyRate',wbMarketplacePrice:{original:{amount:'18.68',currencyCode:156}}}];order.estimate={available:false,missingFee:true}");
   assert.match(f.run('orderTable([order],true)'),/订单参考价（RUB）/);
-  assert.match(f.run('orderTable([order],true)'),/186\.80.*人民币原价按店铺汇率折算/);
+  assert.match(f.run('orderTable([order],true)'),/186\.80.*人民币买家折后参考价按店铺汇率折算/);
   assert.equal(f.run('sortValues.orders.wbOrderAmount(order)'),186.8);
   assert.equal(f.run('sortValues.orders.sales(order)'),null);
   f.run('renderOrderDetail(order)');
   const text=f.element('#order-detail').innerHTML;
-  assert.match(text,/原价 18\.68 CNY/);
+  assert.match(text,/买家折后参考价 18\.68 CNY/);
   assert.match(text,/预计净收款与利润待核/);
   assert.match(text,/入账流水 · 0 笔/);
 });
@@ -157,7 +157,7 @@ test('cross-border WB order reference and cost use seller CNY and keep the buyer
   for(const expected of ['订单参考价（CNY）','¥ 30.90','¥ 9.50','扣货物成本后 ¥ 21.40'])assert.ok(list.includes(expected));
   f.run('renderOrderDetail(order)');
   const drawer=f.element('#order-detail').innerHTML;
-  assert.match(drawer,/卖家原币金额 30.90 CNY/);
+  assert.match(drawer,/订单原币参考价 30.90 CNY/);
   assert.match(drawer,/403.00 RUB/);
   assert.doesNotMatch(drawer,/¥ 40.30/);
   f.run("state.data.settings.wbSellerMarket='ru'");

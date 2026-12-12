@@ -207,12 +207,12 @@ export async function createHub({dataDir,clientFactory,protect,unprotect,initial
     const hostname=new URL('http://'+req.headers.host).hostname;
     return ['127.0.0.1','localhost','[::1]'].includes(hostname)&&['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
   }
-  const admin=createAdmin({auth,rows,getApp,dataDir,automaticSync:autoSync,version:'3.5.15'});
+  const admin=createAdmin({auth,rows,getApp,dataDir,automaticSync:autoSync,version:'3.5.18'});
   server=http.createServer(async(req,res)=>{try{
     res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
     res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
     guard(req);const url=new URL(req.url,'http://127.0.0.1'),path=url.pathname;
-    if(path==='/api/health'&&req.method==='GET')return send(res,{app:'ozon-local-ledger',version:'3.5.15',authentication:true,lanEnabled:allowLan,automaticSync:autoSync});
+    if(path==='/api/health'&&req.method==='GET')return send(res,{app:'ozon-local-ledger',version:'3.5.18',authentication:true,lanEnabled:allowLan,automaticSync:autoSync});
     if(!path.startsWith('/api/')){
       const files={'/':'index.html','/index.html':'index.html','/platform-expenses.js':'platform-expenses.js','/admin':'admin.html','/admin/':'admin.html','/admin/index.html':'admin.html','/admin/app.js':'admin.js','/admin/database.js':'admin-database.js','/admin/styles.css':'admin.css','/app.js':'app.js','/styles.css':'styles.css','/workspace.css':'workspace.css','/overview.css':'overview.css','/orders-ui.css':'orders-ui.css','/rankings.js':'rankings.js','/rankings.css':'rankings.css','/reconciliation.js':'reconciliation.js','/reconciliation.css':'reconciliation.css','/pricing-engine.js':'pricing-engine.js','/shipping-calculation.js':'shipping-calculation.js','/pricing-comparison.js':'pricing-comparison.js','/pricing-comparison-ui.js':'pricing-comparison-ui.js'};
       files['/wecom-daily.js']='wecom-daily.js';

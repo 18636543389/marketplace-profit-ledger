@@ -1,6 +1,6 @@
 {
   "name": "ozon-local-ledger",
-  "version": "3.5.15",
+  "version": "3.5.18",
   "private": true,
   "type": "module",
   "description": "支持父子账号与局域网访问的 Ozon、Wildberries、Yandex Market 多店铺利润工作台",

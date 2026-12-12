@@ -1,6 +1,10 @@
-# 电商账本 3.5.15
+# 电商账本
 
 用于 Ozon、Wildberries 和 Yandex Market 的多店铺订单与财务核对，支持本土与跨境账本、订单明细、成本维护、定价和 Excel 导出。
+
+## 用另一台电脑或另一个 Codex 账号继续
+
+首次接手选 `bzyu/codex-handoff`，合并后选 `main`。先看 [跨设备协作](docs/COLLABORATION.md)、[项目记忆](docs/CODEX_CONTEXT.md) 和 [最近交接](docs/handoffs/)。版本以 package.json 和 Git 提交为准。
 
 ## 启动
 

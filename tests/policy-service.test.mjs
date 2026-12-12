@@ -10,6 +10,24 @@ test('each release includes a system update for parent accounts', () => {
     && item.title && item.summary && item.systemChange));
 });
 
+test('Dec 11 notices distinguish marketplace, market, source publication, and effective dates',()=>{
+  const required = [
+    ['system-3.5.17-market-policy-review','system','all','2026-12-11','2026-12-11'],
+    ['ozon-ru-first-reviews-20261211','ozon','ru','2026-11-25','2026-12-11'],
+    ['ozon-ru-realfbs-standard-partners-20261210','ozon','ru','2026-12-10',undefined],
+    ['wb-ru-reconciliation-statements-20261201','wb','ru','2026-11-30','2026-12-01'],
+    ['lotmi-cn-contract-pricing-terms-correction-20261211','ozon','cn','2026-12-02','2026-12-08']
+  ];
+  for(const [id,platform,market,published,effective] of required){
+    const rows=reviewedPolicyUpdates.filter(item=>item.id===id);
+    assert.equal(rows.length,1,id+' must be deduplicated');
+    const [item]=rows;
+    assert.deepEqual([item.platform,item.market,item.sourcePublishedAt,item.effectiveDate],[platform,market,published,effective]);
+    assert.ok(item.sourceUrl==null||new URL(item.sourceUrl).protocol==='https:');
+    assert.ok(item.summary&&item.systemChange);
+  }
+});
+
 test('rate checks retry only failing sources, survive restart, and deliver a recovered price change once', async () => {
   const db = new DatabaseSync(':memory:');
   let clock = Date.parse('2026-12-01T09:01:00+08:00');

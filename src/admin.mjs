@@ -16,7 +16,7 @@ const syncSummary=(settings={},runtime={})=>({
 // Administrative metadata never grants cross-family access to ledger content.
 // This router must be called only after the hub's existing Host/Origin guard.
 import {shopPresentation} from './shop-market.mjs';
-export function createAdmin({auth,rows,getApp,dataDir,automaticSync=false,version='3.5.15',now=Date.now}){
+export function createAdmin({auth,rows,getApp,dataDir,automaticSync=false,version='3.5.18',now=Date.now}){
   const started=now();
   const database=createAdminDatabase({auth,rows,getApp,dataDir,now});
   async function shopSummary(shop,users){

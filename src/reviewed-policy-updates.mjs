@@ -1,6 +1,180 @@
 // A new revision gets its own stable ID so owners also receive later implementation updates.
 export const reviewedPolicyUpdates = [
   {
+    id: 'system-3.5.18-dated-pricing-notes', platform: 'system', market: 'all',
+    title: '账本 3.5.18 更新定价页的合同适用日期',
+    sourcePublishedAt: '2026-12-12', effectiveDate: '2026-12-12',
+    summary: '定价页按所选市场、履约方式及日期显示俄区首评、货损和 WB 入库等合同说明。',
+    systemChange: '选历史日期可查看当时适用的提示。预估费用和实际入账仍可在订单明细中分别核对。'
+  },
+  {
+    id: 'ozon-ru-first-review-order-date-20261211', platform: 'ozon', market: 'ru',
+    title: 'Ozon 俄区首批评价按评价作者下单日分界',
+    sourcePublishedAt: '2026-12-11', effectiveDate: '2026-12-11',
+    sourceUrl: 'https://seller.ozon.ru/media/news/privlekajte-otzyvy-na-5-zvjozd-v-2-raza-deshevle/',
+    summary: '适用于已参加活动的商品。作者在 12 月 11 日前下单，沿用旧制，评价发布后即获商品价格 100% 的积分。12 月 11 日起下单，奖励比例为 50%，评价发布满 16 天后发放积分并扣服务费。卖家 RUB 扣款请核对服务报告。',
+    systemChange: '定价页补充新旧订单的分界依据。'
+  },
+  {
+    id: 'ozon-ru-loss-valuation-20261228', platform: 'ozon', market: 'ru',
+    title: 'Ozon 俄区 FBO、FBS 货损赔偿扩大售价样本',
+    sourcePublishedAt: '2026-12-11', effectiveDate: '2026-12-28',
+    sourceUrl: 'https://seller.ozon.ru/media/news/utochnenija-v-dogovore-vozmeshhenija-shtrikhkody-i-prijomka-po-fbo/',
+    summary: '在确定遗失或损坏商品的平均或最近售价时，Ozon 将已交其物流后途中取消、买家未提货的订单也纳入样本。覆盖俄区 FBO、FBS 各商品类目。',
+    systemChange: '新增赔偿估值说明。取消单继续排除在有效订单销售额之外，赔偿按平台实际赔付流水核对。另按同次公告，自 2027 年 1 月 26 日起显示 FBO 验收时限与收货凭证说明。'
+  },
+  {
+    id: 'ozon-ru-duplicate-barcodes-20270201', platform: 'ozon', market: 'ru',
+    title: 'Ozon 俄区重复条码自 2027 年 2 月 1 日起按件处罚',
+    sourcePublishedAt: '2026-12-11', effectiveDate: '2027-02-01',
+    sourceUrl: 'https://seller-edu.ozon.ru/libra/commissions-tariffs/legal-information/full-actual-commissions#2-35-штраф-за-неуникальныи-штрихкод',
+    summary: '符合条件的商品每件罚 5 RUB。FBO 看验收时实物，FBS 看交运时商品卡。首个添加条码的卖家、指定追溯码或 ISBN 商品、折价品、realFBS、FBO ПВЗ 和符合条件的转店商品可豁免。卖家可在收到平台通知后 7 天内举证申诉。',
+    systemChange: '按履约方式和日期提示核查条件，罚款以实扣凭据入账。'
+  },
+  {
+    id: 'wb-ru-offer-105-20261226', platform: 'wb', market: 'ru',
+    title: 'WB 俄区第 105 版合同于 12 月 26 日生效',
+    sourcePublishedAt: '2026-12-11', effectiveDate: '2026-12-26',
+    sourceUrl: 'https://static-basket-02.wbbasket.ru/vol20/offers/prd/product/105/d0a940a1-b943-490d-9196-5880ea6b637b.pdf',
+    summary: '俄罗斯卖家向境外销售且 WB 或合作方依法代缴当地间接税时，平台加收的税差从卖家收款和平台报酬基数中剔除。FBW 入库按创建供货单时所选交接点的处理系数核算，改点时按实际交接点核对。DBS、EDBS、自提允许符合品类和披露条件的全新轻微瑕疵品折售。',
+    systemChange: '按日期区分第 104、105 版，在对应履约方式下展示条款。单笔税额、入库系数须有订单或供货凭据。'
+  },
+  {
+    id: 'wb-ru-fbw-busy-points-20261208', platform: 'wb', market: 'ru',
+    title: 'WB 俄区部分 FBW 交接点已实行仓内处理费',
+    sourcePublishedAt: '2026-12-04', effectiveDate: '2026-12-08',
+    sourceUrl: 'https://seller.wildberries.ru/instructions/ru/ru/material/receipt-of-goods',
+    summary: '部分自提点、收货点及分拣中心按点位系数收取仓内处理费，箱装基价按 1.7 RUB/升、整托按 500 RUB/托计算。适用点位和系数须查看供货单。ПФЦ 仍免收该项处理费。交 ПВЗ 或 ППТ 的箱装供货另有备箱服务费，按实际验收件数每件 5 RUB。',
+    systemChange: 'FBW 定价说明区分两项服务。仅有包裹尺寸时，无法确定单次供货的点位系数或订单应分摊金额。'
+  },
+  {
+    id: 'yandex-ru-fby-year-end-inventory-20261229', platform: 'yandex', market: 'ru',
+    title: 'Yandex 俄区公布 FBY 仓库年底盘点安排',
+    sourcePublishedAt: '2026-12-09', effectiveDate: '2026-12-29',
+    sourceUrl: 'https://partner.market.yandex.ru/news?directPostFeedId=4cfa0fbc697a48d2894661b8ced342c8',
+    summary: '普通仓库 12 月 29–31 日暂停收货和交货，1 月 1 日起恢复，部分中转线路 1 月 2 日起转运。卖家送货或到仓提货请核对具体仓点和时段。已有买家订单的发运状态请逐单查看。',
+    systemChange: '已在政策收件箱提醒备货。账单继续按平台实际履约和原始费用核算。'
+  },
+  {
+    id: 'system-3.5.17-market-policy-review',
+    platform: 'system',
+    market: 'all',
+    title: '账本 3.5.17 更新平台政策与定价提示',
+    sourcePublishedAt: '2026-12-11',
+    effectiveDate: '2026-12-11',
+    summary: '本版更正 Lotmi 中国跨境合同条款号，增加 Ozon 俄罗斯本土首批评价服务及 realFBS 合作配送的日期和资格提示，并记录 WB 俄罗斯本土对账单说明。',
+    systemChange: '平台服务只按选定市场、履约、实际参与资格及适用日期查看。不会给所有订单自动添加未核实的活动费用。'
+  },
+  {
+    id: 'lotmi-cn-contract-pricing-terms-correction-20261211',
+    platform: 'ozon',
+    market: 'cn',
+    title: 'Lotmi 中国跨境合同条款编号校正',
+    sourcePublishedAt: '2026-12-02',
+    effectiveDate: '2026-12-08',
+    sourceUrl: 'https://help.lotmi-market.com/zh/contracts-for-sellers/dogovor?region=CHN',
+    summary: '正文中第 2.2 条规定卖家以账户币种设置商品最高价；明确自 12 月 8 日生效的是第 2.3 条买家成交价规则及第 3.1 条平台报酬规则。此前提示中的 2.2 条生效说法应以合同正文更正。',
+    systemChange: '已按合同正文校正定价提示。单店适用费率、履约附件和旧 Ozon Global 合同衔接继续以签约文件与结算报告为准。'
+  },
+  {
+    id: 'ozon-ru-first-reviews-20261211', platform: 'ozon', market: 'ru',
+    title: 'Ozon 本土首批评价服务于 12 月 11 日调整奖励和扣费时间',
+    sourcePublishedAt: '2026-11-25', effectiveDate: '2026-12-11',
+    sourceUrl: 'https://seller.ozon.ru/media/news/snizhenie-stoimosti-sbora-pervykh-otzyvov-i-drugie-obnovlenija/',
+    summary: '仅适用参加首批评价服务的商品。合格评价的作者奖励按买家使用 Ozon 积分前价格的 50% 计算，上限 5,000 积分。卖家服务费含每条评价 300 ₽ 固定部分及按价目表计算的可变部分。平台在评价发布满 16 天后扣费并发放积分。评价管理订阅及品牌推广另有单店优惠，以平台确认的权益为准。',
+    systemChange: '定价时请按商品实际参与情况核算。账本按平台评价服务流水记录扣费，保留原币、扣费日和可核对的订单归属。'
+  },
+  {
+    id: 'ozon-ru-realfbs-standard-partners-20261210', platform: 'ozon', market: 'ru',
+    title: 'Ozon 本土 realFBS Standard 增加 Dalli 和 5Post 配送选项',
+    sourcePublishedAt: '2026-12-10',
+    sourceUrl: 'https://seller.ozon.ru/media/news/novoe-na-realfbs-kak-otpravljat-fashion-tovary-i-dostavljat-v-pvz-ozon/',
+    summary: '12 月 10 日公告已列出 Dalli 到门配送。选择合作配送的卖家按整单商品总体积、总重量和路线查价。自 12 月 16 日起，5Post 可送至 Ozon 自提点。两项服务都需要开通对应的 realFBS Standard 合作配送方式。',
+    systemChange: '定价请使用所选承运商对该包裹及路线的报价。公告中的莫斯科运费属于特定包裹示例。'
+  },
+  {
+    id: 'wb-ru-reconciliation-statements-20261201', platform: 'wb', market: 'ru',
+    title: 'WB 本土按主体分批提供对账单，可在期限内提出差异',
+    sourcePublishedAt: '2026-11-30', effectiveDate: '2026-12-01',
+    sourceUrl: 'https://seller.wildberries.ru/instructions/ru/ru/material/reconciliation-report',
+    summary: '首批文件涵盖 2026 年 1–10 月。同一纳税人和 ООО «РВБ» 的多份合同可能合并列示。可在门户公布对账单后 15 个自然日内提出差异。平台经电子单据交换系统发送最终文件后，另有 5 个自然日签署或提出异议。请查看自己账号内的具体日期。',
+    systemChange: '按签约主体、合同及原始流水核对余额。整份对账单的余额不作为单店新增销售收入。'
+  },
+  {
+    id: 'system-3.5.16-scoped-policy-updates',
+    platform: 'system',
+    market: 'all',
+    title: '账本 3.5.16 按市场和生效日期提示政策变化',
+    sourcePublishedAt: '2026-12-09',
+    effectiveDate: '2026-12-09',
+    summary: '定价页新增 Lotmi 中国跨境 12 月 8 日生效合同提示。平台政策通知按对应的市场和平台发送，不透露其他账号的店铺或订单数据。',
+    systemChange: '更新政策说明和每日核查记录。没有足够依据的费用标为待核，已记账金额仍以平台原币流水为准。'
+  },
+  {
+    id: 'lotmi-cn-contract-pricing-20261208',
+    platform: 'ozon',
+    market: 'cn',
+    title: 'Lotmi 中国跨境合同更新商品定价和平台报酬条款',
+    sourcePublishedAt: '2026-12-02',
+    effectiveDate: '2026-12-08',
+    sourceUrl: 'https://help.lotmi-market.com/zh/contracts-for-sellers/dogovor?region=CHN',
+    summary: '适用 12 月 2 日修订的跨境商品销售合同。卖家在后台以约定币种设置最高价，平台可按定价规则确定买家成交价并折算为目的国币种。平台销售报酬和服务费须查适用费率附件，银行或合作方支付的促销补偿须查卖家报告。',
+    systemChange: '中国跨境报价按适用日期提示核对买家成交价和卖家结算凭据。既有 Ozon Global 合同的适用版本以店铺签约文件为准。'
+  },
+  {
+    id: 'ozon-ru-kaliningrad-sales-20261207',
+    platform: 'ozon',
+    market: 'ru',
+    title: 'Ozon 开放加里宁格勒注册法人向俄罗斯其他地区销售',
+    sourcePublishedAt: '2026-12-07',
+    effectiveDate: '2026-12-07',
+    sourceUrl: 'https://seller.ozon.ru/media/news/otkryli-prodazhi-iz-kaliningrada-v-drugie-regiony/',
+    summary: '适用于在加里宁格勒州注册的法人，覆盖各类目及配送方式。网站商品价格须不超过 200 欧元，商品卡重量须不超过 31 公斤。买家未在 48 小时内提供所需通关资料时，平台会取消订单。',
+    systemChange: '对账使用平台返回的取消状态，欧元限额仅用于判断商品资格。'
+  },
+  {
+    id: 'ozon-ru-fbo-bulky-storage-20261204',
+    platform: 'ozon',
+    market: 'ru',
+    title: 'Ozon 本土 FBO 大件仓储优惠延至 2027 年底送仓的货品',
+    sourcePublishedAt: '2026-12-04',
+    sourceUrl: 'https://seller.ozon.ru/media/news/fbo-prodlevaem-lgoty-dlja-kgt-do-kontsa-2027-goda/',
+    summary: '符合条件的 FBO 大件在规定期限内送至物流中心，强制仓储费从验收后 60 天起计，轮胎为 90 天。适用货批的送仓期限延长至 2027 年 12 月 31 日。',
+    systemChange: '按货批和仓库验收日核对仓储周期。原始仓储扣款以平台流水为准。'
+  },
+  {
+    id: 'ozon-ru-morkovsk-20261201',
+    platform: 'ozon',
+    market: 'ru',
+    title: 'Ozon 本土 Морковск 活动指定商品的推广费降至 1%',
+    sourcePublishedAt: '2026-12-01',
+    effectiveDate: '2026-12-01',
+    sourceUrl: 'https://seller.ozon.ru/media/news/snizili-stavku-dlja-morkovska----prisoedinjajtes/',
+    summary: '自 12 月 1 日起，卖家在按订单付费推广中选定并加入 Морковск 的商品，买家完成购买时，参加活动的费率由 2% 降至 1%。',
+    systemChange: '核对这项推广支出需要确认商品参加活动及买家完成购买。'
+  },
+  {
+    id: 'ozon-ru-fbo-partner-acceptance-20261205',
+    platform: 'ozon',
+    market: 'ru',
+    title: 'Ozon 本土 FBO 合作网点调整入库验收费',
+    sourcePublishedAt: '2026-10-20',
+    effectiveDate: '2026-12-05',
+    sourceUrl: 'https://seller.ozon.ru/media/news/fbo-obnovim-tarify-pri-priyomke-partnyorami-v-pvz/',
+    summary: '适用俄罗斯本土卖家合同下获准通过合作自提点或收货点（ПВЗ 或 ППЗ）送仓的 FBO 货品。按网点实际验收日计费，单件体积不超过 5 L 收 4.50 RUB，超出部分每升加收 0.50 RUB。公告以体积计费，未另列类目费率。',
+    systemChange: '俄罗斯本土 FBO 报价在适用日期显示该入库费用和核对条件。实际费用以平台原币流水为准，待入账订单不会仅凭下单日自动计入这项送仓费用。'
+  },
+  {
+    id: 'ozon-ru-fashion-offer-20261204',
+    platform: 'ozon',
+    market: 'ru',
+    title: 'Ozon 本土服装、鞋履及配饰活动费率延续',
+    sourcePublishedAt: '2026-12-04',
+    sourceUrl: 'https://seller.ozon.ru/media/news/superuslovija-dlja-odezhdy-obuvi-i-aksessuarov----tolko-do-20-dekabrja/',
+    summary: '俄罗斯本土 FBO、FBS 和 realFBS 的服装、鞋履及配饰活动公布 27% 销售费率。符合活动条件的新卖家须在 2026 年 12 月 20 日前注册，已取得优惠的卖家继续享有相应待遇至 2028 年 1 月 31 日。单店开始适用的日期和具体类目以卖家中心确认的活动权益为准。',
+    systemChange: '俄罗斯本土报价显示活动资格说明。标准类目费率、订单预估及历史入账仍使用各自适用的费率和凭据。'
+  },
+  {
     id: 'system-3.5.15-order-month',
     platform: 'system',
     market: 'all',

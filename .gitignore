@@ -8,3 +8,27 @@ outputs/
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+
+# Private account handoff and runtime files
+.codex-private/
+*.local.md
+*.env
+*.env.*
+*.sqlite*
+*.db
+*.db-wal
+*.db-shm
+*.backup
+*.pem
+*.key
+*.url
+*.zip
+*.tar.gz
+*.bundle
+*.jsonl
+*.xlsx
+*.xls
+*.csv
+migration/
+migration-manifest.json
+backups/

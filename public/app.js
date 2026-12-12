@@ -1673,7 +1673,7 @@ function orderNumberLabel(order) {
   return order.postingNumber || '未关联订单';
 }
 function wbPriceSourceLabel(product) {
-  const names={'wb.marketplace.price':'WB 发货单原价','wb.marketplace.convertedPrice':'WB 折算卢布价','wb.marketplace.price.cnyRate':'人民币原价按店铺汇率折算','wb.marketplace.convertedPrice.cnyRate':'WB 人民币折算价按店铺汇率换算','wb.analytics.sellerPrice':'WB 订单动态卖家价','wb.analytics.sellerPrice.cnyRate':'WB 订单动态人民币卖家价'};
+  const names={'wb.marketplace.price':'WB 买家折后参考价','wb.marketplace.convertedPrice':'WB 买家折后参考价（卖家币种）','wb.marketplace.price.cnyRate':'人民币买家折后参考价按店铺汇率折算','wb.marketplace.convertedPrice.cnyRate':'WB 买家折后参考价（人民币）按店铺汇率折算','wb.analytics.sellerPrice':'WB 订单动态卖家价','wb.analytics.sellerPrice.cnyRate':'WB 订单动态人民币卖家价'};
   return names[product.orderSalesSource] || 'WB 订单数据';
 }
 function wbBeforeFees(order, estimate) {
@@ -1693,7 +1693,7 @@ function wbReferenceCell(order) {
   const source = numeric(order.wbOrderAmount) && products.length === 1 ? wbPriceSourceLabel(products[0]) : '';
   const subtotal = wbBeforeFees(order, orderEstimate(order));
   const native=wbNativeYuan(order);
-  const label=yuanShop()?(numeric(native)?'WB 卖家价 · 原币 CNY':numeric(order.wbOrderAmount)?'按店铺汇率折合人民币':''):source;
+  const label=yuanShop()?(numeric(native)?'WB 订单参考价 · 原币 CNY':numeric(order.wbOrderAmount)?'按店铺汇率折合人民币':''):source;
   return `<td class="num">${shopMoney(order.wbOrderAmount,yuanShop(),native)}${label ? `<span class="cell-secondary">${esc(label)}</span>` : ''}${numeric(subtotal) ? `<span class="cell-secondary">扣货物成本后 ${shopMoney(subtotal,yuanShop())} · 未扣平台费用</span>` : ''}</td>`;
 }
 function wbOrderPriceView(order){
@@ -1701,10 +1701,10 @@ function wbOrderPriceView(order){
   const lines=order.platformProducts.filter(product=>product.orderSales!=null||product.wbMarketplacePrice).map(product=>{
     const price=product.wbMarketplacePrice?.original;
     const code={156:'CNY',643:'RUB',840:'USD',933:'BYN'}[price?.currencyCode]||('ISO '+price?.currencyCode);
-    const original=price&&(price.currencyCode!==643||yuanShop())?` · ${yuanShop()?'买家原价':'原价'} ${esc(price.amount)} ${esc(code)}`:'';
+    const original=price&&(price.currencyCode!==643||yuanShop())?` · 买家折后参考价 ${esc(price.amount)} ${esc(code)}`:'';
     const value=product.orderSales==null?null:Number(product.orderSales);
     const seller=product.wbSellerPrice;
-    const quote=seller?` · 卖家原币金额 ${esc(seller.amount)} ${esc(seller.currency)}`:'';
+    const quote=seller?` · ${seller.source==='wb.analytics.sellerPrice'?'卖家折后价':'订单原币参考价'} ${esc(seller.amount)} ${esc(seller.currency)}`:'';
     return `<li>SKU ${esc(product.sku)} · 账本金额 ${money(value,true)} · ${esc(wbPriceSourceLabel(product))}${original}${quote}</li>`;
   });
   if(!lines.length)return '';
@@ -1986,6 +1986,42 @@ async function loadPricingDirectory(draft,append=false) {
   } catch(error){dir.error=error.message;}
   finally {dir.loading=false;if(draft.directory===dir)paintDirectory(draft);}
 }
+function ozonPricingPolicyNotes(input) {
+  if (input.platform !== 'ozon') return '';
+  const market = pricingMarket(input);
+  const date = input.shipping?.rateDate || recentPeriod(1).to;
+  if (market === 'cn' && date >= '2026-12-08') {
+    return '<p class="pricing-template-note">Lotmi 中国跨境合同第 2.2 条规定卖家以账户币种设定商品最高价。2026 年 12 月 8 日起，第 2.3 条规定平台计算买家成交价，可高于或低于卖家最高价。第 3.1 条规定平台报酬的计算方式。请按店铺适用费率表及结算报表核对平台报酬、补差金额和币种。<a href="https://help.lotmi-market.com/zh/contracts-for-sellers/dogovor?region=CHN" target="_blank" rel="noopener noreferrer">查看 Lotmi 中国跨境合同 ↗</a></p>';
+  }
+  if (market !== 'ru') return '';
+  const model = input.fulfillment;
+  const notes = [];
+  if (date >= '2026-12-04' && date <= '2028-01-31' && ['FBO', 'FBS', 'RFBS'].includes(model)) {
+    notes.push('<p class="pricing-template-note"><a href="https://seller.ozon.ru/media/news/superuslovija-dlja-odezhdy-obuvi-i-aksessuarov----tolko-do-20-dekabrja/" target="_blank" rel="noopener noreferrer">服装、鞋履及配饰活动费率 27% ↗</a>。适用于符合条件的 FBO、FBS、realFBS 卖家。新卖家须在 2026 年 12 月 20 日前注册，已取得活动资格的卖家可延续至 2028 年 1 月 31 日。请在卖家后台确认适用资格及类目，测算继续使用当前选定费率。</p>');
+  }
+  if (date >= '2026-12-05' && model === 'FBO') {
+    notes.push('<p class="pricing-template-note"><a href="https://seller.ozon.ru/media/news/fbo-obnovim-tarify-pri-priyomke-partnyorami-v-pvz/" target="_blank" rel="noopener noreferrer">FBO 合作网点入库验收费 ↗</a>。2026 年 12 月 5 日起，符合条件并通过合作自提点或收货点（ПВЗ / ППЗ）交货时，按网点实际验收日收费。每件体积不超过 5 L 收 4.50 RUB，超出部分每升加收 0.50 RUB。请按实际入库路径核对并计入费用。</p>');
+  }
+  if (date >= '2026-12-10' && model === 'RFBS' && input.shipping?.ozonRfbsDelivery !== 'merchant') {
+    const pickup = date >= '2026-12-16' ? '12 月 16 日起，还可选 5Post 配送至 Ozon 自提点，按所选路线查询运费。' : '';
+    notes.push('<p class="pricing-template-note">realFBS Standard 选择 Ozon 合作配送时，Dalli 可送货上门。请按整单商品的总体积、总重量和配送路线在卖家后台查询报价。' + pickup + '<a href="https://seller.ozon.ru/media/news/novoe-na-realfbs-kak-otpravljat-fashion-tovary-i-dostavljat-v-pvz-ozon/" target="_blank" rel="noopener noreferrer">12 月 10 日配送公告 ↗</a></p>');
+  }
+  if (date >= '2026-12-11') {
+    notes.push('<p class="pricing-template-note">已开通「首批评价」的商品，按评价作者下单日确定规则。2026 年 12 月 11 日前下单，按商品价格的 100% 奖励积分，评价发布后即发。12 月 11 日起下单，合格评价的服务费含固定 300 RUB，浮动部分按买家使用积分前价格的 50% 加适用增值税计算。作者奖励为该价格的 50%，最多 5,000 积分。评价发布满 16 天后扣费并发积分，实际扣款请核对店铺服务报表。<a href="https://seller.ozon.ru/media/news/privlekajte-otzyvy-na-5-zvjozd-v-2-raza-deshevle/" target="_blank" rel="noopener noreferrer">首批评价过渡规则 ↗</a> · <a href="https://seller-edu.ozon.ru/libra/commissions-tariffs/legal-information/full-actual-commissions#2-28-сбор-первых-отзывов" target="_blank" rel="noopener noreferrer">服务费率第 2.28 条 ↗</a></p>');
+  }
+  if (date >= '2026-12-28' && ['FBO', 'FBS'].includes(model)) {
+    const terms = ['2026 年 12 月 28 日起，Ozon 对遗失或损坏商品核算赔偿时，用于确定平均或最近一次售价的订单包括所有已交 Ozon 物流的订单，含途中取消、未提货订单。请按平台实际赔付金额对账。'];
+    if (model === 'FBO' && date >= '2027-01-26') {
+      terms.push('2027 年 1 月 26 日起，FBO 仓库可因工作量延长逐件验收时间。对账时，供货前提交的 УПД 是原始记账凭证。供货后提交 УПД 的，以验收单确认收货。');
+    }
+    if (date >= '2027-02-01') {
+      const trigger = model === 'FBO' ? '仓库验收发现商品实物贴有重复条码' : '交运时商品卡内仍有任一重复条码';
+      terms.push('2027 年 2 月 1 日起，如' + trigger + '，每件商品罚 5 RUB。卖家最先在 Ozon 添加该条码、商品有指定追溯码或 ISBN、折价品、realFBS、FBO ПВЗ，以及转店后两个账户保留同一商品条码的情形均豁免。收到通知后 7 天内可举证申诉。<a href="https://seller-edu.ozon.ru/libra/commissions-tariffs/legal-information/full-actual-commissions#2-35-штраф-за-неуникальныи-штрихкод" target="_blank" rel="noopener noreferrer">罚款条件及例外 ↗</a> ');
+    }
+    notes.push('<p class="pricing-template-note">' + terms.join('') + '<a href="https://seller.ozon.ru/media/news/utochnenija-v-dogovore-vozmeshhenija-shtrikhkody-i-prijomka-po-fbo/" target="_blank" rel="noopener noreferrer">Ozon 赔偿、条码与验收条款 ↗</a></p>');
+  }
+  return notes.join('');
+}
 function pricingCatalogView(draft) {
   const platform=pricingPlatform(draft), input=draft.input, market=pricingMarket(input);
   const crossborderModes={
@@ -2006,7 +2042,7 @@ function pricingCatalogView(draft) {
     <div class="pricing-lookup"><label>${esc(pricingPlatformName(input))} 参考商品 SKU<input name="rateReference" value="${esc(draft.reference||'')}" maxlength="100" placeholder="有 SKU 时自动匹配类目" autocomplete="off"></label><button type="button" class="btn small" data-pricing-action="rates">${icon('search')}查询 SKU</button></div>
     <input type="hidden" name="category" value="${esc(input.category||'')}">
     ${verified?`<div class="pricing-rate-results"><strong>SKU 匹配的平台类目</strong><p>${esc(selectedLabel)}</p></div>`:`<div class="pricing-category-directory">${directory}${input.category?`<small>${esc(selectedLabel)}</small>`:''}</div>`}
-    <div id="pricing-rates" aria-live="polite">${pricingRatesView(draft)}</div><div class="pricing-source">${links.map(link=>{const url=safeSourceUrl(link.url);return url?`<a class="text-button" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(link.label)} ↗</a>`:'';}).join('')}${draft.catalogError?`<span class="negative">${esc(draft.catalogError)}</span><button type="button" class="text-button" data-pricing-action="refresh">重试</button>`:''}</div>`;
+    <div id="pricing-rates" aria-live="polite">${pricingRatesView(draft)}</div><div class="pricing-source">${links.map(link=>{const url=safeSourceUrl(link.url);return url?`<a class="text-button" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(link.label)} ↗</a>`:'';}).join('')}${draft.catalogError?`<span class="negative">${esc(draft.catalogError)}</span><button type="button" class="text-button" data-pricing-action="refresh">重试</button>`:''}</div><div id="pricing-policy-notes" aria-live="polite">${pricingPolicyNotes(input)}</div>`;
 }
 function pricingRatesView(draft) {
   if(draft.ratesError)return `<p class="inline-error" role="alert">${esc(draft.ratesError)}</p>`;
@@ -2049,6 +2085,26 @@ const appliedShippingModes = ['ozon','ozon-route','wb','wb-cn','yandex'];
 const packageMeasurements = ['lengthCm','widthCm','heightCm','weightKg'];
 function wbChinaShipping(input) {
   return input.platform==='wb' && pricingMarket(input)==='cn';
+}
+function pricingPolicyNotes(input) {
+  if (input.platform !== 'wb') return ozonPricingPolicyNotes(input);
+  if (pricingMarket(input) !== 'ru') return '';
+  const date = input.shipping?.rateDate || recentPeriod(1).to;
+  const handling = input.fulfillment === 'FBW' && date >= '2026-12-08'
+    ? '<p class="pricing-template-note">12 月 8 日起，部分自提点（ПВЗ）、收货点（ППТ）及分拣中心（СЦ）对 FBW 入库收取处理费。箱、保险箱及逐件托盘按 1.70 RUB/升，整托按 500 RUB/托，均须乘以交接点处理系数。合作履约中心（ПФЦ）免收该项。另有交至 ПВЗ 或 ППТ 的装箱准备费，按实际验收数量收取 5 RUB/件。<a href="https://seller.wildberries.ru/instructions/ru/ru/material/receipt-of-goods" target="_blank" rel="noopener noreferrer">查看 WB 入库计费规则 ↗</a></p>'
+    : '';
+  if (date < '2026-12-11') return handling;
+  const status = date < '2026-12-26'
+    ? '所选日期适用第 104 版合同。以下第 105 版条款将于 2026 年 12 月 26 日生效。'
+    : '2026 年 12 月 26 日起，俄区适用第 105 版合同。';
+  const notes = ['俄罗斯卖家销往俄境外、当地法律指定 WB 或其合作方代缴增值税或其他间接税时，WB 可在卖家零售价上加收税款。卖家货款和平台佣金基数均排除这笔税差。请用卖家折后价核对；仅有买家折后价时，卖家计费基数待核（第 5.15、12.12 条）。'];
+  if (input.fulfillment === 'FBW') {
+    notes.push('FBW 入库处理费按创建供货单时所选交接点的处理系数核算。改在其他交接点交货时，按实际交接点的适用系数核对（第 13.2.2 条）。');
+  }
+  if (['DBS', 'EDBS', 'C&C'].includes(input.fulfillment)) {
+    notes.push('本履约方式允许符合条件的全新商品因轻微瑕疵或包装破损降价销售。请核对允许折售的类目，在商品卡注明瑕疵并附实拍图，按折后售价测算（第 4.2.2 条）。');
+  }
+  return handling + `<div class="pricing-template-note"><strong>${status}</strong>${notes.map(note => `<p>${note}</p>`).join('')}<a href="https://static-basket-02.wbbasket.ru/vol20/offers/prd/product/105/d0a940a1-b943-490d-9196-5880ea6b637b.pdf" target="_blank" rel="noopener noreferrer">查看 WB 俄罗斯第 105 版合同 ↗</a></div>`;
 }
 function yandexPaymentFields(draft){
   if(draft.input.platform!=='yandex' || pricingMarket(draft.input)==='cn')return '';
@@ -2691,6 +2747,10 @@ function bindPricingEvents() {
       if(note)note.textContent=pricingInboundNote(draft.input);
     }
     if (event.target.name?.startsWith('shipping_')) {
+      if (event.target.name === 'shipping_rateDate' || event.target.name === 'shipping_ozonRfbsDelivery') {
+        const policyNotes = $('#pricing-policy-notes');
+        if (policyNotes) policyNotes.innerHTML = pricingPolicyNotes(draft.input);
+      }
       if(event.target.name==='shipping_rateDate' && (pricingMarket(draft.input)==='cn'||draft.input.platform==='yandex')){
         clearTimeout(draft.skuTimer);draft.rateRequest=null;draft.rates=null;draft.ratesLoading=false;draft.commissionBand=null;draft.appliedRate=false;
         delete draft.input.commissionPercent;delete draft.input.tariffFloorRub;draft.input.commissionSource='待匹配官方费率';form.elements.commissionPercent.value='';
